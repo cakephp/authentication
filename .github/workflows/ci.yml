@@ -3,10 +3,8 @@ name: CI
 on:
   push:
     branches:
-      - 3.x
-      - 3.next
-      - 4.x
       - 5.x
+      - 5.next
   pull_request:
     branches:
       - '*'
