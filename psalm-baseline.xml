@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.45.2@50371b8af98feded6fade1a1be5d6f9e7f89db8c">
+  <file src="src/AuthenticationService.php">
+    <InvalidDocblock>
+      <code><![CDATA[public function clearIdentity(ServerRequestInterface $request, ResponseInterface $response): array]]></code>
+    </InvalidDocblock>
+    <UnnecessaryVarAnnotation>
+      <code><![CDATA[\Authentication\Authenticator\AuthenticatorInterface]]></code>
+    </UnnecessaryVarAnnotation>
+  </file>
+  <file src="src/Authenticator/AuthenticationRequiredException.php">
+    <LessSpecificImplementedReturnType>
+      <code><![CDATA[array<string, mixed>]]></code>
+    </LessSpecificImplementedReturnType>
+  </file>
+  <file src="src/Authenticator/CookieAuthenticator.php">
+    <TaintedHardcodedSecret>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+      <code><![CDATA[$this->_hmacKey()]]></code>
+    </TaintedHardcodedSecret>
+  </file>
+  <file src="src/Authenticator/HttpDigestAuthenticator.php">
+    <LessSpecificImplementedReturnType>
+      <code><![CDATA[array<string, string>]]></code>
+    </LessSpecificImplementedReturnType>
+    <TaintedHardcodedSecret>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+    </TaintedHardcodedSecret>
+  </file>
+  <file src="src/Controller/Component/AuthenticationComponent.php">
+    <InvalidArgument>
+      <code><![CDATA[$identity]]></code>
+    </InvalidArgument>
+  </file>
+  <file src="src/Identity.php">
+    <PossiblyInvalidArgument>
+      <code><![CDATA[$this->data]]></code>
+    </PossiblyInvalidArgument>
+  </file>
+  <file src="src/Middleware/AuthenticationMiddleware.php">
+    <PossiblyNullArgument>
+      <code><![CDATA[$result->getData()]]></code>
+    </PossiblyNullArgument>
+  </file>
+  <file src="src/View/Helper/IdentityHelper.php">
+    <InvalidArgument>
+      <code><![CDATA[$this->_identity]]></code>
+    </InvalidArgument>
+    <MissingTemplateParam>
+      <code><![CDATA[IdentityHelper]]></code>
+    </MissingTemplateParam>
+  </file>
+</files>
