@@ -22,6 +22,7 @@ use Cake\Datasource\ConnectionManager;
 use Cake\Routing\Router;
 use Cake\TestSuite\Fixture\SchemaLoader;
 use Cake\Utility\Security;
+
 use function Cake\Core\env;
 
 $findRoot = function ($root): string {
