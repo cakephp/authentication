@@ -1,19 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
-  <file src="src/AbstractCollection.php">
-    <InvalidArgument>
-      <code><![CDATA[$configOptions]]></code>
-    </InvalidArgument>
-  </file>
+<files psalm-version="7.45.2@50371b8af98feded6fade1a1be5d6f9e7f89db8c">
   <file src="src/Authenticator/AuthenticationRequiredException.php">
     <LessSpecificImplementedReturnType>
       <code><![CDATA[array<string, mixed>]]></code>
     </LessSpecificImplementedReturnType>
   </file>
+  <file src="src/Authenticator/CookieAuthenticator.php">
+    <TaintedHardcodedSecret>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$salt]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+      <code><![CDATA[$this->hmacKey()]]></code>
+    </TaintedHardcodedSecret>
+  </file>
   <file src="src/Authenticator/HttpDigestAuthenticator.php">
     <LessSpecificImplementedReturnType>
       <code><![CDATA[array<string, string>]]></code>
     </LessSpecificImplementedReturnType>
+    <TaintedHardcodedSecret>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+      <code><![CDATA[(string)$secret]]></code>
+    </TaintedHardcodedSecret>
   </file>
   <file src="src/Controller/Component/AuthenticationComponent.php">
     <InvalidArgument>
