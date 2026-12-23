@@ -401,9 +401,9 @@ class AuthenticationService implements AuthenticationServiceInterface, Impersona
         $redirectParam = $this->getConfig('queryParam');
         $params = $request->getQueryParams();
         if (
-            empty($redirectParam) ||
-            !isset($params[$redirectParam]) ||
-            (string)$params[$redirectParam] === ''
+            empty($redirectParam)
+            || !isset($params[$redirectParam])
+            || (string)$params[$redirectParam] === ''
         ) {
             return null;
         }

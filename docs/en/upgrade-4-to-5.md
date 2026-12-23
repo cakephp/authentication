@@ -174,6 +174,23 @@ class CustomComponent extends AuthenticationComponent
   that override these constructors should call `parent::__construct()` with the
   same arguments as before.
 
+### JwtAuthenticator Reads the Token From the Header Only
+
+`JwtAuthenticator` no longer reads the token from the query string, and the
+`queryParam` option has been removed. Passing it now throws an
+`InvalidArgumentException`. Send the token in the `Authorization` header
+instead:
+
+```text
+Authorization: Bearer <token>
+```
+
+`JwtAuthenticator` also no longer extends `TokenAuthenticator`. It now extends
+`AbstractAuthenticator` and implements `StatelessInterface` directly. Code that
+checks `instanceof TokenAuthenticator` will no longer match it, and subclasses
+that overrode `getTokenFromHeader()` or `getTokenFromQuery()` should override
+`getToken()` instead.
+
 ## Migration Tips
 
 1. **Upgrade CakePHP first**: Finish the

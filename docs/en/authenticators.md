@@ -138,15 +138,13 @@ The token will always be passed to the configured identifier as follows:
 
 ## JWT
 
-The JWT authenticator gets the [JWT token](https://jwt.io/) from the
-header or query param and either returns the payload directly or passes
+The JWT authenticator gets the [JWT token](https://jwt.io/) from a
+request header and either returns the payload directly or passes
 it to the identifiers to verify them against another datasource for
 example.
 
 - **header**: The header line to check for the token. The default is
   `Authorization`.
-- **queryParam**: The query param to check for the token. The default
-  is `token`.
 - **tokenPrefix**: The token prefix. Default is `bearer`.
 - **algorithm**: The hashing algorithm for Firebase JWT.
   Default is `'HS256'`.
@@ -157,6 +155,9 @@ example.
   provides it through `Security::salt()`.
 - **jwks**: Default is `null`. Associative array with a `'keys'` key.
   If provided will be used instead of the secret key.
+
+Reading the token from the query string is not supported, as URLs leak into
+server logs, browser history and `Referer` headers.
 
 You need to add the lib [firebase/php-jwt](https://github.com/firebase/php-jwt)
 v7.0 or above to your app to use the `JwtAuthenticator`.

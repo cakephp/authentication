@@ -25,6 +25,7 @@ use Authentication\Test\TestCase\AuthenticationTestCase as TestCase;
 use Cake\Http\ServerRequestFactory;
 use Exception;
 use Firebase\JWT\JWT;
+use InvalidArgumentException;
 use PHPUnit\Framework\MockObject\MockObject;
 use stdClass;
 
@@ -110,11 +111,11 @@ class JwtAuthenticatorTest extends TestCase
     }
 
     /**
-     * testAuthenticateViaQueryParamToken
+     * Test that tokens in the query string are ignored.
      *
      * @return void
      */
-    public function testAuthenticateViaQueryParamToken(): void
+    public function testAuthenticateIgnoresQueryParamToken(): void
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
@@ -127,9 +128,24 @@ class JwtAuthenticatorTest extends TestCase
         ]);
 
         $result = $authenticator->authenticate($this->request);
-        $this->assertInstanceOf(Result::class, $result);
-        $this->assertSame(Result::SUCCESS, $result->getStatus());
-        $this->assertInstanceOf(ArrayAccess::class, $result->getData());
+        $this->assertSame(Result::FAILURE_CREDENTIALS_INVALID, $result->getStatus());
+        $this->assertNull($authenticator->getPayload());
+    }
+
+    /**
+     * Test that configuring the removed `queryParam` option throws.
+     *
+     * @return void
+     */
+    public function testQueryParamOptionThrows(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The `queryParam` option has been removed');
+
+        new JwtAuthenticator($this->identifier, [
+            'secretKey' => 'secretKey0123456789secretKey0123456789',
+            'queryParam' => 'token',
+        ]);
     }
 
     /**
@@ -141,8 +157,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $this->identifier = $this->createMock(IdentifierInterface::class);
         $this->identifier->expects($this->once())
@@ -180,8 +196,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $request = $request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = $this->getMockBuilder(JwtAuthenticator::class)
             ->setConstructorArgs([
@@ -211,8 +227,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $request = $request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = $this->getMockBuilder(JwtAuthenticator::class)
             ->setConstructorArgs([
@@ -237,8 +253,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => 'should cause an exception'],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . 'should cause an exception');
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'secretKey' => 'secretKey0123456789secretKey0123456789',
@@ -263,8 +279,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'secretKey' => 'secretKey0123456789secretKey0123456789',
@@ -295,8 +311,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenRS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenRS256);
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'jwks' => json_decode(file_get_contents(__DIR__ . '/../../data/rsa-jwkset.json'), true),

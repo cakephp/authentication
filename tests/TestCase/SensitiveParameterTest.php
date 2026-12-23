@@ -177,6 +177,11 @@ class SensitiveParameterTest extends TestCase
                 'stripTokenPrefix',
                 ['token'],
             ],
+            'JwtAuthenticator::stripTokenPrefix' => [
+                JwtAuthenticator::class,
+                'stripTokenPrefix',
+                ['token'],
+            ],
             'JwtAuthenticator::decodeToken' => [
                 JwtAuthenticator::class,
                 'decodeToken',

@@ -99,9 +99,9 @@ class AuthenticationComponent extends Component implements EventDispatcherInterf
         $provider = $authentication->getAuthenticationProvider();
 
         if (
-            $provider instanceof AuthenticatorInterface &&
-            !$provider instanceof PersistenceInterface &&
-            !$provider instanceof StatelessInterface
+            $provider instanceof AuthenticatorInterface
+            && !$provider instanceof PersistenceInterface
+            && !$provider instanceof StatelessInterface
         ) {
             $this->dispatchEvent('Authentication.afterIdentify', [
                 'provider' => $provider,

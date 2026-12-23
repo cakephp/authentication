@@ -25,19 +25,24 @@ use Exception;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
+use InvalidArgumentException;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use SensitiveParameter;
 use stdClass;
 
-class JwtAuthenticator extends TokenAuthenticator
+/**
+ * JWT Authenticator
+ *
+ * Authenticates an identity based on a JSON Web Token sent in a request header.
+ */
+class JwtAuthenticator extends AbstractAuthenticator implements StatelessInterface
 {
     /**
      * @inheritDoc
      */
     protected array $defaultConfig = [
         'header' => 'Authorization',
-        'queryParam' => 'token',
         'tokenPrefix' => 'bearer',
         'algorithm' => 'HS256',
         'returnPayload' => true,
@@ -56,6 +61,13 @@ class JwtAuthenticator extends TokenAuthenticator
      */
     public function __construct(?IdentifierInterface $identifier, array $config = [])
     {
+        if (array_key_exists('queryParam', $config)) {
+            throw new InvalidArgumentException(
+                'The `queryParam` option has been removed from `JwtAuthenticator`. ' .
+                'Send the token in the `Authorization` header instead.',
+            );
+        }
+
         parent::__construct($identifier, $config);
 
         if (empty($this->config['secretKey'])) {
@@ -127,6 +139,59 @@ class JwtAuthenticator extends TokenAuthenticator
         }
 
         return new Result($user, Result::SUCCESS);
+    }
+
+    /**
+     * Gets the token from the configured request header, stripping the token prefix if one is set.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request The request that contains login information.
+     * @return string|null
+     */
+    protected function getToken(ServerRequestInterface $request): ?string
+    {
+        $header = $this->getConfig('header');
+        if (!$header) {
+            return null;
+        }
+
+        $token = $request->getHeaderLine($header);
+        if ($token === '') {
+            return null;
+        }
+
+        $prefix = $this->getConfig('tokenPrefix');
+        if ($prefix !== null) {
+            return $this->stripTokenPrefix($token, $prefix);
+        }
+
+        return $token;
+    }
+
+    /**
+     * Strips a prefix from a token
+     *
+     * @param string $token Token string
+     * @param string $prefix Prefix to strip
+     * @return string
+     */
+    protected function stripTokenPrefix(#[SensitiveParameter] string $token, string $prefix): string
+    {
+        $prefixLength = mb_strlen($prefix);
+        if (mb_substr(mb_strtolower($token), 0, $prefixLength) === mb_strtolower($prefix)) {
+            $token = mb_substr($token, $prefixLength);
+        }
+
+        return trim($token);
+    }
+
+    /**
+     * No-op method.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request A request object.
+     * @return void
+     */
+    public function unauthorizedChallenge(ServerRequestInterface $request): void
+    {
     }
 
     /**
