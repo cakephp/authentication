@@ -139,14 +139,17 @@ The token will always be passed to the configured identifier as follows:
 ## JWT
 
 The JWT authenticator gets the [JWT token](https://jwt.io/) from the
-header or query param and either returns the payload directly or passes
+header (or the deprecated query param) and either returns the payload directly or passes
 it to the identifiers to verify them against another datasource for
 example.
 
 - **header**: The header line to check for the token. The default is
   `Authorization`.
 - **queryParam**: The query param to check for the token. The default
-  is `token`.
+  is `token`. **Deprecated since 4.3.0**: reading the JWT from the query
+  string is insecure, as URLs leak into server logs, browser history and
+  `Referer` headers. Send the token in the `Authorization` header instead and
+  set this option to `null`. Support will be removed in 5.0.
 - **tokenPrefix**: The token prefix. Default is `bearer`.
 - **algorithm**: The hashing algorithm for Firebase JWT.
   Default is `'HS256'`.
