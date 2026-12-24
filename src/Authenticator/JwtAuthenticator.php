@@ -25,7 +25,6 @@ use Exception;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
-use InvalidArgumentException;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use SensitiveParameter;
@@ -61,13 +60,6 @@ class JwtAuthenticator extends AbstractAuthenticator implements StatelessInterfa
      */
     public function __construct(?IdentifierInterface $identifier, array $config = [])
     {
-        if (array_key_exists('queryParam', $config)) {
-            throw new InvalidArgumentException(
-                'The `queryParam` option has been removed from `JwtAuthenticator`. ' .
-                'Send the token in the `Authorization` header instead.',
-            );
-        }
-
         parent::__construct($identifier, $config);
 
         if (empty($this->config['secretKey'])) {

@@ -25,7 +25,6 @@ use Authentication\Test\TestCase\AuthenticationTestCase as TestCase;
 use Cake\Http\ServerRequestFactory;
 use Exception;
 use Firebase\JWT\JWT;
-use InvalidArgumentException;
 use PHPUnit\Framework\MockObject\MockObject;
 use stdClass;
 
@@ -130,22 +129,6 @@ class JwtAuthenticatorTest extends TestCase
         $result = $authenticator->authenticate($this->request);
         $this->assertSame(Result::FAILURE_CREDENTIALS_INVALID, $result->getStatus());
         $this->assertNull($authenticator->getPayload());
-    }
-
-    /**
-     * Test that configuring the removed `queryParam` option throws.
-     *
-     * @return void
-     */
-    public function testQueryParamOptionThrows(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('The `queryParam` option has been removed');
-
-        new JwtAuthenticator($this->identifier, [
-            'secretKey' => 'secretKey0123456789secretKey0123456789',
-            'queryParam' => 'token',
-        ]);
     }
 
     /**

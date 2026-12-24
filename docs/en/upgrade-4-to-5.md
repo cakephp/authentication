@@ -177,9 +177,8 @@ class CustomComponent extends AuthenticationComponent
 ### JwtAuthenticator Reads the Token From the Header Only
 
 `JwtAuthenticator` no longer reads the token from the query string, and the
-`queryParam` option has been removed. Passing it now throws an
-`InvalidArgumentException`. Send the token in the `Authorization` header
-instead:
+`queryParam` option has been removed. This was deprecated in 4.3.0. Send the
+token in the `Authorization` header instead:
 
 ```text
 Authorization: Bearer <token>
