@@ -126,10 +126,57 @@ class JwtAuthenticatorTest extends TestCase
             'subjectKey' => 'subjectId',
         ]);
 
+        $this->deprecated(function () use ($authenticator): void {
+            $result = $authenticator->authenticate($this->request);
+            $this->assertInstanceOf(Result::class, $result);
+            $this->assertSame(Result::SUCCESS, $result->getStatus());
+            $this->assertInstanceOf(ArrayAccess::class, $result->getData());
+        });
+    }
+
+    /**
+     * Test that reading the token from the query string emits a deprecation.
+     *
+     * @return void
+     */
+    public function testAuthenticateViaQueryParamTokenDeprecation(): void
+    {
+        $this->request = ServerRequestFactory::fromGlobals(
+            ['REQUEST_URI' => '/'],
+            ['token' => $this->tokenHS256],
+        );
+
+        $authenticator = new JwtAuthenticator($this->identifier, [
+            'secretKey' => 'secretKey0123456789secretKey0123456789',
+            'subjectKey' => 'subjectId',
+        ]);
+
+        $this->expectDeprecationMessageMatches('/Reading the JWT from the query string is deprecated/', function () use ($authenticator): void {
+            $authenticator->getPayload($this->request);
+        });
+    }
+
+    /**
+     * Test that a disabled `queryParam` ignores tokens in the query string.
+     *
+     * @return void
+     */
+    public function testAuthenticateQueryParamDisabled(): void
+    {
+        $this->request = ServerRequestFactory::fromGlobals(
+            ['REQUEST_URI' => '/'],
+            ['token' => $this->tokenHS256],
+        );
+
+        $authenticator = new JwtAuthenticator($this->identifier, [
+            'secretKey' => 'secretKey0123456789secretKey0123456789',
+            'subjectKey' => 'subjectId',
+            'queryParam' => null,
+        ]);
+
         $result = $authenticator->authenticate($this->request);
         $this->assertInstanceOf(Result::class, $result);
-        $this->assertSame(Result::SUCCESS, $result->getStatus());
-        $this->assertInstanceOf(ArrayAccess::class, $result->getData());
+        $this->assertNotSame(Result::SUCCESS, $result->getStatus());
     }
 
     /**
@@ -141,8 +188,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $this->identifier = $this->createMock(IdentifierInterface::class);
         $this->identifier->expects($this->once())
@@ -180,8 +227,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $request = $request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = $this->getMockBuilder(JwtAuthenticator::class)
             ->setConstructorArgs([
@@ -211,8 +258,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $request = $request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = $this->getMockBuilder(JwtAuthenticator::class)
             ->setConstructorArgs([
@@ -237,8 +284,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => 'should cause an exception'],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . 'should cause an exception');
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'secretKey' => 'secretKey0123456789secretKey0123456789',
@@ -263,8 +310,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenHS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenHS256);
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'secretKey' => 'secretKey0123456789secretKey0123456789',
@@ -295,8 +342,8 @@ class JwtAuthenticatorTest extends TestCase
     {
         $this->request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $this->tokenRS256],
         );
+        $this->request = $this->request->withAddedHeader('Authorization', 'Bearer ' . $this->tokenRS256);
 
         $authenticator = new JwtAuthenticator($this->identifier, [
             'jwks' => json_decode(file_get_contents(__DIR__ . '/../../data/rsa-jwkset.json'), true),

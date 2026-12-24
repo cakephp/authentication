@@ -29,6 +29,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use SensitiveParameter;
 use stdClass;
+use function Cake\Core\deprecationWarning;
 
 class JwtAuthenticator extends TokenAuthenticator
 {
@@ -127,6 +128,33 @@ class JwtAuthenticator extends TokenAuthenticator
         }
 
         return new Result($user, Result::SUCCESS);
+    }
+
+    /**
+     * Gets the token from the request query.
+     *
+     * Passing JWTs via query string parameters is insecure, as URLs end up in
+     * server logs, browser history and `Referer` headers.
+     *
+     * @param \Psr\Http\Message\ServerRequestInterface $request The request that contains login information.
+     * @param string|null $queryParam Request query parameter name
+     * @return string|null
+     * @deprecated 4.3.0 Reading the JWT from a query string parameter is deprecated.
+     *   Pass the token in the `Authorization` header instead.
+     */
+    protected function getTokenFromQuery(ServerRequestInterface $request, ?string $queryParam): ?string
+    {
+        $token = parent::getTokenFromQuery($request, $queryParam);
+        if ($token !== null) {
+            deprecationWarning(
+                '4.3.0',
+                'Reading the JWT from the query string is deprecated and will be removed in 5.0. ' .
+                'Send the token in the `Authorization` header instead and set the `queryParam` ' .
+                'option to `null` to disable this behavior.',
+            );
+        }
+
+        return $token;
     }
 
     /**
