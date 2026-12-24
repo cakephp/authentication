@@ -135,8 +135,8 @@ class PasswordIdentifier extends AbstractIdentifier
         $hasher = $this->getPasswordHasher();
         $hashedPassword = $identity[$passwordField];
         if (
-            $hashedPassword === null ||
-            !$hasher->check((string)$password, $hashedPassword)
+            $hashedPassword === null
+            || !$hasher->check((string)$password, $hashedPassword)
         ) {
             return false;
         }

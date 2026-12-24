@@ -622,8 +622,8 @@ class AuthenticationMiddlewareTest extends TestCase
 
         $request = ServerRequestFactory::fromGlobals(
             ['REQUEST_URI' => '/'],
-            ['token' => $token],
         );
+        $request = $request->withAddedHeader('Authorization', 'Bearer ' . $token);
         $handler = new TestRequestHandler();
         $middleware = new AuthenticationMiddleware($this->service);
 
